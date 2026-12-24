@@ -63,7 +63,8 @@ The score `conf` is the product of three values:
 - a position factor, `1 - 0.05 × position`, where the first search result has position 0
 
 Each similarity is a token set ratio from 0 to 1. With a `reranker`, the scores of that plugin
-replace `conf`.
+replace `conf`, but a result can get the score of a different page
+([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)).
 
 ## Methods
 
@@ -117,7 +118,8 @@ An error from `get_best_passage`, `rerank` or `extract` goes to the caller of `s
 for example `nb` and `kab`
 ([#56](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/56)).
 
-With a `reranker`, the results keep the order of the Wikipedia search
+With a `reranker`, the results keep the order of the Wikipedia search. The first result gets the
+highest score, even when that score belongs to a different page
 ([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)).
 
 ## Use in a persona

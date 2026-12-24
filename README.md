@@ -57,12 +57,13 @@ All keys are optional.
 | Key | Default | Effect |
 | --- | --- | --- |
 | `extractive_qa` | not set | Name of an `opm.agents.extractive_qa` plugin. It takes one passage from each article introduction. |
-| `reranker` | not set | Name of an `opm.agents.reranker` plugin. It replaces the scores, but the order stays the Wikipedia search order ([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)). |
+| `reranker` | not set | Name of an `opm.agents.reranker` plugin. It replaces the scores, but the order stays the Wikipedia search order, and a result can get the score of a different page ([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)). |
 | `keyword_extractor` | not set | Name of an `opm.keywords` plugin. When a search finds no page, the engine searches for the longest keyword. |
 | `lang` | the session language | Language of a call that gives no `lang` argument. |
 
 [ovos-skill-wikipedia](https://github.com/OpenVoiceOS/ovos-skill-wikipedia) gives its skill settings
-to the engine, so the same keys apply there. This is true for the prerelease versions of the skill.
+to the engine, so the same keys apply there. This needs `ovos-skill-wikipedia` 0.8.17a1 or later,
+which is a prerelease.
 
 ## Example
 

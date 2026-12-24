@@ -75,6 +75,11 @@ A toolbox that you create with a `bus` argument answers these messages:
 
 The response topic is the message topic with `.response` at the end.
 
+With `ovos-plugin-manager` 3.0.1a1 or later, which is a prerelease, the toolbox also answers
+`ovos.persona.tools.call`. The data of that message is `toolbox_id`, `name` and `kwargs`. Only the
+toolbox that `toolbox_id` names answers. Use this topic when it is available. The topic with the
+toolbox name in it is its predecessor.
+
 ## Over MCP
 
 [ovos-persona-server](https://github.com/OpenVoiceOS/ovos-persona-server), installed with its `mcp`
