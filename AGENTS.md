@@ -19,17 +19,17 @@ an agent toolbox. The user documentation is in `README.md` and [`docs/`](docs/in
 
 ```bash
 uv venv
-uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
+uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]' 'ruff<0.16'
 .venv/bin/pytest test/unittests
 .venv/bin/pytest test/end2end
-ruff check .
+.venv/bin/ruff check .
 python3 docs/check_examples.py
 ```
 
 - `.github/workflows/build-tests.yml` installs the `test` extra and runs `pytest` on `test`.
 - `.github/workflows/coverage.yml` runs `pytest` on `test/` with coverage of `ovos_wikipedia`.
 - `.github/workflows/ovoscope.yml` installs `ovos-core` and runs `pytest` on `test/end2end/`.
-- `.github/workflows/lint.yml` runs `ruff check`.
+- `.github/workflows/lint.yml` runs `ruff check` with a `ruff` release below 0.16.
 - `.github/workflows/opm-check.yml` checks that OpenVoiceOS finds the plugin entry points.
 
 ## Rules that tests enforce

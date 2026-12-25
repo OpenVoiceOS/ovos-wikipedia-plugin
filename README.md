@@ -21,7 +21,7 @@ plugin needs internet access and no API key. For a voice skill that uses this en
 uv pip install --prerelease=allow ovos-wikipedia-plugin
 ```
 
-PyPI has only prerelease versions of this package, so the command needs `--prerelease=allow`.
+The plugin needs a prerelease of `ovos-plugin-manager`, so the command needs `--prerelease=allow`.
 Install the package in the environment of the program that loads it. Then restart that program.
 
 A persona needs `ovos-persona` 0.9.0a17 or later, which is a prerelease:
@@ -59,11 +59,11 @@ All keys are optional.
 | `extractive_qa` | not set | Name of an `opm.agents.extractive_qa` plugin. It takes one passage from each article introduction. |
 | `reranker` | not set | Name of an `opm.agents.reranker` plugin. It replaces the scores, but the order stays the Wikipedia search order, and a result can get the score of a different page ([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)). |
 | `keyword_extractor` | not set | Name of an `opm.keywords` plugin. When a search finds no page, the engine searches for the longest keyword. |
-| `lang` | the session language | Language of a call that gives no `lang` argument. |
+| `lang` | the session language | Language of a call that gives no `lang` argument. A persona and the skill always give the session language, so the key has no effect there. |
 
 [ovos-skill-wikipedia](https://github.com/OpenVoiceOS/ovos-skill-wikipedia) gives its skill settings
-to the engine, so the same keys apply there. This needs `ovos-skill-wikipedia` 0.8.17a1 or later,
-which is a prerelease.
+to the engine, so `extractive_qa`, `reranker` and `keyword_extractor` apply there. This needs
+`ovos-skill-wikipedia` 0.8.17a1 or later, which is a prerelease.
 
 ## Example
 

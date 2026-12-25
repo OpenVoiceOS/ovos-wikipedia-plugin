@@ -49,7 +49,8 @@ Set the model and the key of your server as
 [ovos-openai-plugin](https://github.com/OpenVoiceOS/ovos-openai-plugin) tells you.
 
 To configure the toolbox, add an `ovos-wikipedia-tools` block next to `toolboxes`. The block takes
-the keys of the [README config table](../README.md#configuration).
+the keys of the [README config table](../README.md#configuration). The tool always gives its `lang`
+argument to the engine, so the `lang` key has no effect there.
 
 ## From Python
 
