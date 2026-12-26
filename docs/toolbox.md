@@ -76,10 +76,10 @@ A toolbox that you create with a `bus` argument answers these messages:
 
 The response topic is the message topic with `.response` at the end.
 
-With `ovos-plugin-manager` 3.0.1a1 or later, which is a prerelease, the toolbox also answers
-`ovos.persona.tools.call`. The data of that message is `toolbox_id`, `name` and `kwargs`. Only the
-toolbox that `toolbox_id` names answers. Use this topic when it is available. The topic with the
-toolbox name in it is its predecessor.
+`ovos-plugin-manager` 3.0.1a1 adds the shared topic `ovos.persona.tools.call`. The data of that
+message is `toolbox_id`, `name` and `kwargs`, and only the toolbox that `toolbox_id` names answers.
+Release 1.1.2a5 of this plugin does not accept `ovos-plugin-manager` 3, so with that release the
+toolbox answers only the two topics in the table.
 
 ## Over MCP
 

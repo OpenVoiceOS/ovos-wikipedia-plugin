@@ -50,7 +50,8 @@ flowchart TD
 9. It reads the short summary of the first result from the Wikimedia page summary API.
 
 The two disambiguation checks use English text. A disambiguation page in another language can be in
-the results.
+the results
+([#57](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/57)).
 
 Each request has a timeout of 5 seconds. The engine logs a request that fails.
 
