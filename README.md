@@ -1,169 +1,103 @@
 # ovos-wikipedia-plugin
 
+<!-- agent-hint
+covers: what the plugin does, install, the config keys, one Python example and the entry points
+source: ovos_wikipedia/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
+
 [![PyPI](https://img.shields.io/pypi/v/ovos-wikipedia-plugin)](https://pypi.org/project/ovos-wikipedia-plugin/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](https://www.python.org/)
 
-This plugin connects [OpenVoiceOS](https://openvoiceos.org) to Wikipedia. It provides a retrieval engine for RAG
-pipelines and an agent toolbox for tool-using agents. Both ship as standard OPM plugins.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin answers questions from Wikipedia. It has a
+retrieval engine that a persona can use, and an agent toolbox with a `search_wikipedia` tool. The
+plugin needs internet access and no API key. For a voice skill that uses this engine, see
+[ovos-skill-wikipedia](https://github.com/OpenVoiceOS/ovos-skill-wikipedia).
 
----
-
-## Installation
+## Install
 
 ```bash
-pip install ovos-wikipedia-plugin
+uv pip install --prerelease=allow ovos-wikipedia-plugin
 ```
 
----
+The plugin needs a prerelease of `ovos-plugin-manager`, so the command needs `--prerelease=allow`.
+Install the package in the environment of the program that loads it. Then restart that program.
 
-## OPM Entry Points
+A persona needs `ovos-persona` 0.9.0a17 or later, which is a prerelease:
 
-| Entry point                                      | Class                      | Use case                                                 |
-|--------------------------------------------------|----------------------------|----------------------------------------------------------|
-| `opm.agents.retrieval` (`ovos-wikipedia-plugin`) | `WikipediaRetrievalEngine` | Retrieval. Returns ranked `(passage, score)` tuples       |
-| `opm.agents.toolbox` (`ovos-wikipedia-tools`)     | `WikipediaToolbox`         | Agent tool use. Exposes `search_wikipedia`                |
+```bash
+uv pip install --prerelease=allow "ovos-persona>=0.9.0a17" ovos-wikipedia-plugin
+```
 
----
+## Configuration
 
-## Retrieval Engine
+The plugin has no `mycroft.conf` section of its own. The program that loads the plugin gives it a
+config dictionary. For a persona, write this file as `~/.config/ovos_persona/wikibot.json`.
+`~/.config/ovos_persona` is the default persona directory.
 
-`WikipediaRetrievalEngine` implements the `RetrievalEngine` OPM interface. It searches Wikipedia, fetches article
-summaries in parallel, and scores them for relevance. It can also apply extractive QA and reranking sub-plugins.
+```json
+{
+  "name": "WikiBot",
+  "handlers": ["ovos-wikipedia-plugin"],
+  "ovos-wikipedia-plugin": {
+    "keyword_extractor": "ovos-rake-keyword-extractor"
+  }
+}
+```
+
+The keyword extractor in this file comes from a second package:
+
+```bash
+uv pip install RAKEkeywords
+```
+
+All keys are optional.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `extractive_qa` | not set | Name of an `opm.agents.extractive_qa` plugin. It takes one passage from each article introduction. |
+| `reranker` | not set | Name of an `opm.agents.reranker` plugin. It replaces the scores, but the order stays the Wikipedia search order, and a result can get the score of a different page ([#55](https://github.com/OpenVoiceOS/ovos-wikipedia-plugin/issues/55)). |
+| `keyword_extractor` | not set | Name of an `opm.keywords` plugin. When a search finds no page, the engine searches for the longest keyword. |
+| `lang` | the session language | Language of a call that gives no `lang` argument. A persona and the skill always give the session language, so the key has no effect there. |
+
+[ovos-skill-wikipedia](https://github.com/OpenVoiceOS/ovos-skill-wikipedia) gives its skill settings
+to the engine, so `extractive_qa`, `reranker` and `keyword_extractor` apply there. This needs
+`ovos-skill-wikipedia` 0.8.17a1 or later, which is a prerelease.
+
+## Example
 
 ```python
 from ovos_wikipedia import WikipediaRetrievalEngine
 
 engine = WikipediaRetrievalEngine()
 
-# Returns List[WikipediaResult] sorted by relevance
 for result in engine.search("Ada Lovelace", lang="en"):
     print(result.title, result.conf)
-    print(result.summary)
-    if result.image:
-        print(result.image)
+    print(result.short_summary or result.summary)
 
-# RAG interface: List[Tuple[str, float]]  (passage, score)
-passages = engine.query("who was Ada Lovelace", lang="en", k=3)
+for text, score in engine.query("who was Ada Lovelace", lang="en", k=3):
+    print(score, text)
 ```
 
-### Optional sub-plugins
+The text comes from live Wikipedia pages, so the output changes with the pages.
 
-| Config key          | OPM type                   | Effect                                                    |
-|---------------------|----------------------------|-----------------------------------------------------------|
-| `extractive_qa`     | `opm.agents.extractive_qa` | Extract the best passage from each article summary        |
-| `reranker`          | `opm.agents.reranker`      | Re-score results with a cross-encoder                     |
-| `keyword_extractor` | `opm.plugin.keywords`      | Rewrite the query when the initial search returns nothing |
+## Plugin entry points
 
-```python
-engine = WikipediaRetrievalEngine(config={
-    "extractive_qa": "ovos-bm25-solver",
-    "reranker": "ovos-bm25-reranker",
-    "keyword_extractor": "ovos-rake-keywords",
-})
-```
+| Group | Name | Class |
+| --- | --- | --- |
+| `opm.agents.retrieval` | `ovos-wikipedia-plugin` | `WikipediaRetrievalEngine` |
+| `opm.agents.toolbox` | `ovos-wikipedia-tools` | `WikipediaToolbox` |
 
----
+## Documentation
 
-## Agent Toolbox
-
-`WikipediaToolbox` exposes a single `search_wikipedia` tool. Any OPM-compatible agent loop, such as
-[ovos-agentic-loop](https://github.com/TigreGotico/ovos-agentic-loop), can discover and call it.
-
-### Loading via entry point (recommended)
-
-Any agent loop that supports `opm.agents.toolbox` entry points will auto-discover this toolbox by name:
-
-```json
-{
-  "name": "ResearchAgent",
-  "solvers": [
-    "ovos-react-loop"
-  ],
-  "ovos-react-loop": {
-    "brain": "ovos-chat-openai-plugin",
-    "ovos-chat-openai-plugin": {
-      "api_url": "http://localhost:11434/v1/chat/completions"
-    },
-    "toolboxes": [
-      "ovos-wikipedia-tools"
-    ]
-  }
-}
-```
-
-### Direct usage
-
-```python
-from ovos_wikipedia import WikipediaToolbox, SearchWikipediaArgs
-
-tb = WikipediaToolbox()
-
-# Discover the tool (used internally by agent loops)
-tools = tb.discover_tools()
-# [AgentTool(name="search_wikipedia", description="Search Wikipedia for information about a topic...")]
-
-# Call directly
-output = tb.search_wikipedia(SearchWikipediaArgs(query="Ada Lovelace", lang="en"))
-for title, summary in output.results:
-    print(title)
-    print(summary)
-```
-
----
-
-## Related Projects
-
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): the plugin manager that discovers OPM entry points
-- [TigreGotico/ovos-agentic-loop](https://github.com/TigreGotico/ovos-agentic-loop): agent loop that consumes toolbox plugins like this one
-
----
-
-## Docker
-
-This repo publishes `ghcr.io/openvoiceos/ovos-wikipedia-plugin`, a standalone
-`ovos-persona-server` that serves one persona, `WikiBot`, backed by the
-`WikipediaRetrievalEngine` in this plugin. Wikipedia's public API needs no
-key, so the image works with no configuration at all.
-
-```bash
-docker run -p 8390:8337 ghcr.io/openvoiceos/ovos-wikipedia-plugin:dev
-```
-
-```bash
-curl http://localhost:8390/v1/models
-curl http://localhost:8390/v1/chat/completions \
-    -H "Content-Type: application/json" \
-    -d '{"model": "WikiBot", "messages": [{"role": "user", "content": "what is the capital of Portugal?"}]}'
-```
-
-Known issue as of `ovos-persona` 0.9.0a9 through 0.9.0a16 (the latest published
-alpha): `Persona.chat` passes `sess.lang` and `sess.system_unit` into
-`chat_completion` in the wrong order, so the retrieval engine receives the
-unit string (`"metric"`) where it expects a language code, and the request
-above answers `500 Internal Server Error` with `Persona chat failed:
-'NoneType' object has no attribute 'split'`. This is a bug in `ovos-persona`
-itself, not in this plugin or this image -- calling
-`WikipediaRetrievalEngine().query(...)` directly returns a correct answer.
-It will clear up once a fixed `ovos-persona` is published; there is nothing
-to configure around it from this image.
-
-A compose snippet:
-
-```yaml
-services:
-  ovos-wikipedia-persona:
-    image: ghcr.io/openvoiceos/ovos-wikipedia-plugin:dev
-    ports:
-      - "8390:8337"
-    restart: unless-stopped
-```
-
-The image builds on every pull request touching `Dockerfile`,
-`.dockerignore`, `pyproject.toml`, or the docker workflow itself (build only,
-no push), and publishes on pushes to `master` (`latest`), `dev` (`dev`), and
-version tags. See the [`docker` workflow](.github/workflows/docker.yml).
+| Page | What you get there |
+| --- | --- |
+| [Search](docs/search.md) | How a query becomes a result, the result fields and the sub-plugins |
+| [Agent toolbox](docs/toolbox.md) | The `search_wikipedia` tool in an agent loop, from Python and on the messagebus |
+| [Docker image](docs/docker.md) | A persona server that answers from Wikipedia |
+| [OpenVoiceOS technical manual](https://openvoiceos.github.io/beta-technical-manual/agent-plugins-reference/) | The entry of this plugin in the agent plugin reference |
 
 ## License
 
-Apache 2.0. See [LICENSE](LICENSE).
+Apache-2.0, as `pyproject.toml` declares it.
